@@ -110,7 +110,7 @@ test("status reports defaults, loaded local policy, and blocked reloads concisel
     writeFileSync(local, JSON.stringify({ configVersion: 2 }));
     await h.start("reload");
     assert.ok((await status()).includes(`Local: ${local} (loaded)`));
-    h.configure({ defaultMode: "yolo" });
+    h.configure({ defaultMode: "unknown" });
     await h.start("reload");
     const blocked = await status();
     assert.ok(blocked.includes("(blocked)"));
@@ -289,7 +289,38 @@ test("approved project group replaces global deny with allow", async () => {
     assert.equal(await h.call("read", { path: "main.ts" }), undefined);
   } finally { await h.cleanup(); }
 });
-test("YOLO requires confirmation and clears sandbox-only sections", async () => {
+test("global YOLO default starts a new session without a slash-command confirmation", async () => {
+  const h = harness();
+  try {
+    h.configure({ defaultMode: "yolo" });
+    h.ctx.hasUI = false;
+    await h.start();
+    assert.equal(await h.call("read", { path: "notes/secret.md" }), undefined);
+    assert.equal(h.ctx.sessionManager.getBranch().at(-1)?.data.mode, "yolo");
+    assert.deepEqual(h.prompts, []);
+  } finally { await h.cleanup(); }
+});
+test("project YOLO default is warned about and saved only after trust approval", async () => {
+  const h = harness();
+  try {
+    h.configure({ defaultMode: "build" });
+    mkdirSync(path.join(h.root, ".pi"));
+    writeFileSync(path.join(h.root, ".pi", "pi-permission.json"), JSON.stringify({ configVersion: 2, defaultMode: "yolo" }));
+    h.ctx.ui.confirm = async (title: string, details: string) => {
+      assert.equal(title, "Trust project permission policy?");
+      assert.match(details, /default mode is YOLO.*UNSANDBOXED/);
+      return false;
+    };
+    await h.start();
+    assert.equal((await h.call("read", { path: "notes/secret.md" })).block, true);
+    assert.deepEqual(h.ctx.sessionManager.getBranch(), []);
+    h.ctx.ui.confirm = async () => true;
+    await h.start("reload");
+    assert.equal(await h.call("read", { path: "notes/secret.md" }), undefined);
+    assert.equal(h.ctx.sessionManager.getBranch().at(-1)?.data.mode, "yolo");
+  } finally { await h.cleanup(); }
+});
+test("switching to YOLO by command requires confirmation and clears sandbox-only sections", async () => {
   const h = harness();
   try {
     await h.start(); h.setAllow(false);

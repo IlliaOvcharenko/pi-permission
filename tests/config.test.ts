@@ -32,6 +32,11 @@ test("identical schema, atomic local replacement including relaxation, mode arra
     assert.doesNotThrow(() => parseSettings(local));
   }
 });
+test("defaultMode can be set globally and overridden by the project", () => {
+  assert.equal(parseSettings(v2({ defaultMode: "yolo" })).defaultMode, "yolo");
+  assert.equal(parseSettings(v2({ defaultMode: "build" }), v2({ defaultMode: "yolo" })).defaultMode, "yolo");
+  assert.equal(parseSettings(v2({ defaultMode: "yolo" }), v2({ defaultMode: "approve" })).defaultMode, "approve");
+});
 test("references are validated after all layers, conflicting groups are independent not errors", () => {
   const s = resolveSettings([
     { value: v2({ modes: { build: { permissionGroups: ["later", "development"] } } }), source: "global", base: "/global" },
@@ -41,7 +46,7 @@ test("references are validated after all layers, conflicting groups are independ
   assert.deepEqual(s.modes.build.permissionGroups, ["later", "development"]);
 });
 test("obsolete keys, malformed maps, paths, variables, references, colors and sandbox disabling fail closed at either scope", () => {
-  const invalid: unknown[] = [null, [], { modes: {} }, v2({ read: {} }), v2({ shared: {} }), v2({ defaultMode: "yolo" }), v2({ cycleOrder: [] }), v2({ cycleOrder: ["yolo"] }), v2({ modes: { custom: {} } }), v2({ modes: { build: { permission: {} } } }), v2({ modes: { build: { permissionGroups: [] } } }), v2({ modes: { build: { permissionGroups: ["unknown"] } } }), v2({ permissionGroups: { development: {} } }), v2({ permissionGroups: { development: { "bash-sandbox": { enabled: false } } } })];
+  const invalid: unknown[] = [null, [], { modes: {} }, v2({ read: {} }), v2({ shared: {} }), v2({ defaultMode: "unknown" }), v2({ cycleOrder: [] }), v2({ cycleOrder: ["yolo"] }), v2({ modes: { custom: {} } }), v2({ modes: { build: { permission: {} } } }), v2({ modes: { build: { permissionGroups: [] } } }), v2({ modes: { build: { permissionGroups: ["unknown"] } } }), v2({ permissionGroups: { development: {} } }), v2({ permissionGroups: { development: { "bash-sandbox": { enabled: false } } } })];
   for (const color of ["#abc", "#1234567", "#gg1122", "\x1b[31m", "blue"]) invalid.push(v2({ modes: { build: { color } } }));
   for (const rule of [{ "123": "allow" }, { "": "allow" }, { "x": { action: "allow" } }, { "x": "oops" }, { "npm test; rm": "allow" }, { "'unclosed": "allow" }, { safeCommands: ["ls"] }]) invalid.push(v2({ permissionGroups: { test: { "tool-parser": { bash: rule } } } }));
   for (const p of ["${unknown}/x", "$HOME/x", "${home", "src/*"]) invalid.push(v2({ permissionGroups: { test: { filesystem: { writeRoots: [p] } } } }));

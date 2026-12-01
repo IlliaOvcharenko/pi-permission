@@ -20,12 +20,20 @@ test("startup explicit flag wins, then session, then non-YOLO inheritance", () =
   assert.equal(startMode({ reason: "startup", entries: [entry("approve")], defaultMode: "plan", inherited: "build" }), "approve");
   assert.equal(startMode({ reason: "startup", entries: [], defaultMode: "plan", inherited: "yolo" }), "plan");
 });
+test("YOLO is a valid configured default without overriding higher-priority modes", () => {
+  const options = { reason: "startup", entries: [], defaultMode: "yolo" as const };
+  assert.equal(startMode(options), "yolo");
+  assert.equal(startMode({ ...options, reason: "new", inherited: "build" }), "yolo");
+  assert.equal(startMode({ ...options, inherited: "approve" }), "approve");
+  assert.equal(startMode({ ...options, entries: [entry("build")] }), "build");
+  assert.equal(startMode({ ...options, flag: "plan" }), "plan");
+});
 test("branch-local entries and invalid values", () => {
   assert.equal(savedMode([entry("approve"), entry("bad")]), undefined);
   assert.equal(savedMode([]), undefined);
   assert.equal(startMode({ reason: "fork", entries: [entry("build")], defaultMode: "plan" }), "build");
 });
-test("legacy custom modes fall back safely; fixed YOLO restores only from saved selection", () => {
+test("legacy custom modes fall back; saved YOLO restores but inherited YOLO is ignored", () => {
   const { modes } = parseSettings({});
   assert.equal(startMode({ reason: "resume", entries: [entry("review")], defaultMode: "plan", modes }), "plan");
   assert.equal(startMode({ reason: "resume", entries: [entry("build"), entry("removed")], defaultMode: "approve", modes }), "approve");

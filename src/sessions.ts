@@ -27,5 +27,5 @@ export function startMode(options: {
   const saved = savedMode(options.entries, names);
   if (saved) return saved;
   if (options.reason === "startup" && isMode(options.inherited, names) && options.inherited !== "yolo") return options.inherited;
-  return isMode(options.defaultMode, names) && options.defaultMode !== "yolo" ? options.defaultMode : "plan";
+  return isMode(options.defaultMode, names) ? options.defaultMode : "plan";
 }

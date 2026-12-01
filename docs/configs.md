@@ -67,8 +67,13 @@ Resolution is shipped defaults → global → trusted project:
 - Omitted values inherit; `null`, unknown keys, unknown references, unsupported
   maps, invalid actions/paths/variables/colors and obsolete fields fail closed.
 - Nonempty overlays require `configVersion: 2`; an absent file or `{}` inherits.
-  Four fixed IDs remain: `plan`, `approve`, `build`, `yolo`. The default and cycle
-  cannot include YOLO. Every non-YOLO mode must select a group requiring sandboxing.
+  Four fixed IDs remain: `plan`, `approve`, `build`, `yolo`. Every non-YOLO mode
+  must select a group requiring sandboxing.
+- `defaultMode` accepts all four IDs. It is `plan` in the shipped policy; a trusted
+  project value overrides a global value. It is a fallback after saved branch
+  selections and any applicable startup flag or non-YOLO environment inheritance.
+  `yolo` opts into unsandboxed Bash and bypasses permission checks without a
+  per-session prompt. `cycleOrder` still excludes YOLO.
 
 A global group asking for Bash can be replaced locally by a group allowing Bash.
 Global configuration is **not an administrator ceiling**. This requires trusted
@@ -232,7 +237,8 @@ Project config can grant authority. Pi project trust **and** a separate
 any nonempty project file. No UI, refusal, oversized review (>16,000 characters),
 invalid config, or a change during review blocks execution, not just the overlay.
 The dialog shows the project file, raw configuration, digest and relaxation
-warning. Review referenced prompt files too; they are trusted configuration.
+warning, plus an unsandboxed-use warning when the resolved default is YOLO. Review
+referenced prompt files too; they are trusted configuration.
 
 Approval is stored outside the project in
 `<agentDir>/pi-permission/trust/projects.json`, keyed by canonical project root. Its
@@ -333,7 +339,7 @@ data. References to the separate upstream `pi-permission-modes` project are unch
 ## Structural safeguards and limits
 
 Canonicalization/symlink checks, trust-registry and command-transport protections,
-invalid-policy blocking, fixed mode IDs/YOLO confirmation, mandatory non-YOLO
+invalid-policy blocking, fixed mode IDs, slash-command YOLO confirmation, mandatory non-YOLO
 sandboxing, platform/dependency refusal and process lifecycle protections remain
 implemented in code. Ordinary tool/path policy lives in `defaults.json` and can
 be replaced by authoritative configuration.

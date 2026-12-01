@@ -27,8 +27,9 @@
 - `/pi-permission trust` reloads and reviews project policy. `/pi-permission revoke` revokes its
   content-bound trust and blocks tools until review/removal. `/pi-permission clear-approvals`
   forgets exact-request session approvals.
-- `pi --pi-permission plan` sets startup mode. Reload/resume/tree restore saved branch
-  selections; new sessions use the configured non-YOLO default.
+- `pi --pi-permission plan` overrides the mode at startup. Reload/resume/tree restore
+  saved branch selections. With no saved or other applicable selection, Pi uses the
+  configured `defaultMode`.
 
 Shipped Plan policy permits requested Markdown file edits and scratch-only Bash
 writes. Approve/Build permit project + scratch writes; Approve additionally
@@ -82,6 +83,7 @@ or deny for tools you do not trust, regardless of their `path` arguments.
 Ask in plain language or invoke the bundled skill directly:
 
 ```text
+/skill:pi-permission-project Start new Pi sessions in Build mode for this project.
 /skill:pi-permission-project Let this project run all sandboxed Bash commands in Build mode without command approval prompts.
 /skill:pi-permission-project Give built-in file tools read-only access to ~/bla-bla in Build mode.
 ```
@@ -104,6 +106,20 @@ version-2 schema. Defaults → global → trusted project; groups replace atomic
 by name, modes merge explicit fields, and arrays replace. Local policy may relax
 global policy, but selected groups still compose deny > ask > allow. Last-match
 ordering applies within each map, not between groups.
+
+To start fresh sessions in Build for one project, merge this into
+`.pi/pi-permission.json`:
+
+```json
+{ "configVersion": 2, "defaultMode": "build" }
+```
+
+Run `/pi-permission trust` to approve, then start a new session. The project value
+wins over the global default, but neither replaces a saved mode. Both scopes accept
+`plan`, `approve`, `build`, or `yolo`. **YOLO runs Bash unsandboxed and bypasses
+permission checks.** Setting it as a default opts in without a per-session prompt;
+project policy still requires trust review. Plan remains the shipped default, and
+Alt+M never cycles into YOLO.
 
 Example at either scope, preserving shipped groups while adding read-only policy:
 

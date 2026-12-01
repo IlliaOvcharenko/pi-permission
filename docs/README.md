@@ -12,7 +12,7 @@
 
 ## Core concepts
 
-- **Mode** selects a fixed safety behavior: Plan, Approve, Build or YOLO. Plan is the default; YOLO is never a default or cycle entry.
+- **Mode** selects a fixed safety behavior: Plan, Approve, Build or YOLO. Plan is the shipped default; an explicit global or trusted project default can select YOLO, which stays out of the cycle.
 - **Permission group** independently supplies `tool-parser`, `bash-sandbox`, sibling `filesystem` policy and `skills`. Modes select nonempty group lists. Within a map the last match wins; across groups deny > ask > allow. Unspecified custom tools allow.
 - **Parsed Bash consent** matches executable/argument boundaries with tree-sitter. Narrow automatic allows require conservative supported structure; no old whole-line override remains. Parsing is not containment.
 - **Sandbox profile** controls Bash write locations and selected read denies. Plan Bash writes to private scratch only; Approve/Build Bash may write within the configured project roots and scratch. Network access is unrestricted; no network configuration is exposed.
@@ -27,6 +27,6 @@
 | Plan | Sandbox; scratch-only writes | Requested Markdown only; request condition is instructional | Default |
 | Approve | Sandbox; project + scratch writes | Propose every filename and await explicit chat confirmation (instructional) | `/pi-permission approve` or cycle |
 | Build | Sandbox; project + scratch writes | Requested task without separate chat confirmation | `/pi-permission build` or cycle |
-| YOLO | Unsandboxed; permission checks bypassed | Unrestricted by this extension | Explicit `/pi-permission yolo` + UI confirmation; saved selection can be restored |
+| YOLO | Unsandboxed; permission checks bypassed | Unrestricted by this extension | `/pi-permission yolo` + UI confirmation, or explicit startup selection/configured default; saved selection can be restored |
 
 Shipped non-YOLO groups share configurable read denies, protected-write checks and project/scratch boundaries. These ordinary policies are replaceable; trust-store protection and mandatory sandboxing remain structural. Plan's configured Markdown extension is checked, but whether a change was requested is not; Approve's chat consent is not mechanically verified.

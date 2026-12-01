@@ -141,26 +141,30 @@ export function createExtension(pi: ExtensionAPI, sdk: SDK, dependencies: Depend
       const configPresence = { global: existsSync(configFile), local: existsSync(projectFile) };
       const candidate = loadSettings(configFile, projectFile);
       if (projectText() !== sourceText) throw new Error("Project policy changed while loading; reload to review the new content");
-      mode = startMode({ reason: event.reason, entries: ctx.sessionManager.getBranch(), defaultMode: candidate.defaultMode, flag: pi.getFlag("pi-permission"), inherited, modes: candidate.modes });
-      // Persist startup as well as explicit mode changes, so new sessions and
-      // reloads never borrow the previously open session's environment mode.
-      if (savedMode(ctx.sessionManager.getBranch(), Object.keys(settings.modes)) !== mode) pi.appendEntry(MODE_ENTRY, { mode });
-      process.env.PI_PERMISSION_MODE = mode;
+      const nextMode = startMode({ reason: event.reason, entries: ctx.sessionManager.getBranch(), defaultMode: candidate.defaultMode, flag: pi.getFlag("pi-permission"), inherited, modes: candidate.modes });
       const scratch = (dependencies.scratch ?? makeScratch)(ctx.sessionManager.getSessionId());
       const next: PolicyContext = {
-        root: canonicalPath(ctx.cwd), scratch: canonicalPath(scratch), home, agentDir, mode,
+        root: canonicalPath(ctx.cwd), scratch: canonicalPath(scratch), home, agentDir, mode: nextMode,
         readRoots: [], trustFile, settings: candidate, denyRead: [],
       };
       const nextSignature = signature(next);
       const digest = createHash("sha256").update(JSON.stringify([nextSignature, candidate])).digest("hex");
       if (sourceText && approvedPolicy(trustFile, ctx.cwd) !== digest) {
-        const details = `${canonicalPath(ctx.cwd)}\n${projectFile}\nSHA-256: ${digest}\nThis configuration can RELAX global permissions, replace groups, and change prompts. Review referenced prompt files too.\n${sourceText}`;
+        const yoloWarning = candidate.defaultMode === "yolo" ? "\nThe resolved default mode is YOLO: sessions using this default run Bash UNSANDBOXED and bypass permission prompts." : "";
+        const details = `${canonicalPath(ctx.cwd)}\n${projectFile}\nSHA-256: ${digest}\nThis configuration can RELAX global permissions, replace groups, and change prompts. Review referenced prompt files too.${yoloWarning}\n${sourceText}`;
         if (!ctx.hasUI || details.length > 16000 || !(await ctx.ui.confirm("Trust project permission policy?", details))) throw new Error("Project policy not approved; /pi-permission trust or /reload to review again");
         if (signature(next) !== nextSignature || JSON.stringify(loadSettings(configFile, projectFile)) !== JSON.stringify(candidate)) throw new Error("Project policy or referenced prompt changed during trust review");
         savePolicy(trustFile, ctx.cwd, digest);
       }
       for (const name of MODES) if (name !== "yolo") sandboxProfile({ ...next, mode: name });
       if (signature(next) !== nextSignature) throw new Error("Project policy changed during initialization");
+      // Persist only after successful policy review and validation. A refused
+      // project default must not leave a saved mode on the branch.
+      if (!conflict) {
+        if (savedMode(ctx.sessionManager.getBranch(), Object.keys(candidate.modes)) !== nextMode) pi.appendEntry(MODE_ENTRY, { mode: nextMode });
+        mode = nextMode;
+        process.env.PI_PERMISSION_MODE = mode;
+      }
       settings = candidate;
       loadedConfigs = configPresence;
       activeSignature = nextSignature;

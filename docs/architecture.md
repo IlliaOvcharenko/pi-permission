@@ -11,11 +11,14 @@
    References and non-YOLO sandbox requirements are checked after layering.
 3. Global policy is authoritative but not an administrator ceiling. Project policy
    may replace groups, relax permissions, override modes/default/cycle/prompts and
-   ordinary path boundaries, using the same schema. Fixed mode IDs, YOLO UI
-   confirmation/exclusion from defaults and mandatory sandboxing remain structural.
+   ordinary path boundaries, using the same schema. `defaultMode` accepts YOLO;
+   Alt+M excludes it and `/pi-permission yolo` still requires UI confirmation.
+   Fixed mode IDs and non-YOLO sandboxing remain structural.
 4. A nonempty project file requires Pi project trust plus content-bound UI approval.
    SHA-256 binds its bytes/location, resolved candidate policy/prompt text, and
    read-root canonical paths/kinds. Session-specific scratch identity is excluded.
+   Review warns when the resolved default is YOLO. Startup mode isn't saved to the
+   branch until policy review and validation succeed.
    `src/grants.ts` persists policy digests outside the project in
    `<agentDir>/pi-permission/trust/projects.json`, retaining legacy grant records without
    activating them as v2 authority. A refused/no-UI/oversized review blocks tools.
@@ -85,8 +88,9 @@ Full field and precedence contracts: [configs.md](configs.md).
   theme tokens use `theme.fg`. Missing color support falls back to plain text.
 - `src/sessions.ts` saves branch-local `pi-permission.mode`. Commands/Alt+M update it;
   tree navigation restores the destination. Startup `--pi-permission` takes precedence;
-  non-YOLO environment inheritance never overrides saved selections. Reload
-  restores the current session, including previously explicitly selected YOLO.
+  non-YOLO environment inheritance never overrides saved selections. The configured
+  default is the fallback when no applicable flag, saved mode or inherited mode
+  applies. Reload restores saved selections, including YOLO.
 
 ## Security boundaries and limitations
 

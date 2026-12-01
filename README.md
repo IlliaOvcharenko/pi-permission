@@ -21,16 +21,17 @@ Ordinary policy lives in `defaults.json`; prompts are not interpreted as policy.
 | Configured read/write denies | Enforced | Enforced | Enforced | Bypassed |
 | Skills and unspecified custom tools | Allow | Allow | Allow | Allow |
 
-Plan is the default; Alt+M cycles Plan → Approve → Build. Four fixed mode IDs
-always exist. YOLO requires explicit UI confirmation, is never a default/cycle
-entry, and can be restored from a previously selected saved session.
+Plan is the shipped default; Alt+M cycles Plan → Approve → Build. YOLO stays out
+of the cycle. `/pi-permission yolo` requires UI confirmation, but an explicit
+`defaultMode: "yolo"` in global or approved project policy can start sessions in
+YOLO without a per-session prompt. Saved YOLO selections can still be restored.
 
 **The table describes defaults, not immutable mode-specific path policy.**
 Plan's Markdown extension restriction and scratch-only Bash roots now come from
 the editable `planning` group. Authoritative global or trusted project policy
 can replace ordinary permissions and boundaries. Mandatory non-YOLO sandboxing,
-trust-store protection, invalid-policy blocking and explicit YOLO selection are
-structural safeguards, not configurable ordinary rules.
+trust-store protection and invalid-policy blocking are structural safeguards,
+not configurable ordinary rules.
 
 Approve's filename proposal/standalone approval question/wait-for-confirmation
 rule is **behavioral**, not mechanically checked. Likewise, requested-only Plan
@@ -43,8 +44,9 @@ prompt prose does not grant a mechanically denied tool.
 filesystem propagation, trust model, colors, migration and limitations.
 
 Installing the Pi package also installs `/skill:pi-permission-project`. Ask it to
-allow sandboxed Bash commands without prompts or give built-in file tools
-read-only access to a folder. It proposes or edits `.pi/pi-permission.json`
+set the project's default startup mode, allow sandboxed Bash commands without
+prompts, or give built-in file tools read-only access to a folder. It proposes or
+edits `.pi/pi-permission.json`
 under the current mode; you still run `/pi-permission trust` and approve the
 policy yourself. See the [skill examples](docs/user-guide.md#project-settings-skill).
 
@@ -58,6 +60,10 @@ policy yourself. See the [skill examples](docs/user-guide.md#project-settings-sk
 
 Resolution: **defaults → global → trusted project**. Later same-name groups
 replace earlier groups entirely. Modes merge supplied fields; arrays replace.
+Project `defaultMode` overrides the global value when supplied. For example,
+merge `{"configVersion": 2, "defaultMode": "build"}` into `.pi/pi-permission.json`,
+approve it with `/pi-permission trust`, then start a new session. Use `"yolo"` only
+in an isolated environment: it disables Bash sandboxing and permission gates.
 A local group can replace a global ask/deny with allow. Across the groups that
 remain selected, **deny > ask > allow**, independently of group-selection order.
 Inside a map, the last matching entry wins. Unspecified tools, including custom
@@ -168,8 +174,9 @@ explicit section-field merge rules.
 `pi --pi-permission plan` overrides startup mode only. Resume/reload restores that
 session's saved mode, not another session's environment mode. Tree navigation
 restores the destination branch. `PI_PERMISSION_MODE` forwards only non-YOLO modes to
-startup children, never overriding an existing saved selection. Session approvals
-are keyed by mode and the exact request, not executable name alone.
+startup children, never overriding an existing saved selection. The configured
+default is used when none of these mode selections applies. Session approvals are
+keyed by mode and the exact request, not executable name alone.
 
 ## Install / migrate (manual)
 

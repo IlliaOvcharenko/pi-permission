@@ -92,7 +92,7 @@ export function resolveSettings(layers: ConfigLayer[]): Settings {
       return value;
     };
     if (raw.defaultMode !== undefined) {
-      if (!isMode(raw.defaultMode) || raw.defaultMode === "yolo") throw new Error("defaultMode must be plan, approve, or build");
+      if (!isMode(raw.defaultMode)) throw new Error("defaultMode must be plan, approve, build, or yolo");
       result.defaultMode = raw.defaultMode;
     }
     if (raw.cycleOrder !== undefined) {

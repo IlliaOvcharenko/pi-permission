@@ -10,7 +10,7 @@
     "$schema": { "type": "string" },
     "$comment": { "type": "string" },
     "configVersion": { "const": 2 },
-    "defaultMode": { "enum": ["plan", "approve", "build"] },
+    "defaultMode": { "enum": ["plan", "approve", "build", "yolo"] },
     "cycleOrder": { "type": "array", "minItems": 1, "items": { "enum": ["plan", "approve", "build"] } },
     "permissionGroups": {
       "type": "object",

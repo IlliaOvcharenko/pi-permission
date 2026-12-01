@@ -1,6 +1,6 @@
 ---
 name: pi-permission-project
-description: Create or update project-local pi-permission settings in .pi/pi-permission.json. Use when the user asks to change Bash command approvals, grant read-only file-tool access to a folder, or otherwise change permissions for this project without changing global settings.
+description: Create or update project-local pi-permission settings in .pi/pi-permission.json. Use when the user asks to set this project's default startup mode, change Bash command approvals, grant read-only file-tool access to a folder, or otherwise change permissions for this project without changing global settings.
 ---
 
 # Configure this project's pi-permission policy
@@ -9,15 +9,30 @@ Work only on `.pi/pi-permission.json` in the Pi session's working directory. If 
 
 ## Establish the current policy
 
-1. Confirm the requested effect, target path or command, and affected modes. If the modes are ambiguous, ask; do not silently change a shared group in every mode. For a request to run all Bash commands, offer a narrower command allowlist if that would meet the goal, and explain that broad consent stops command approval prompts, not sandboxing.
+1. Confirm the requested effect and mode, and the target path or command when applicable. If the modes are ambiguous, ask; do not silently change a shared group in every mode. For a request to run all Bash commands, offer a narrower command allowlist if that would meet the goal, and explain that broad consent stops command approval prompts, not sandboxing.
 2. Read the existing local JSON using the normal file tools. Verify that it is missing before treating it as a new file. Start a new overlay with `"configVersion": 2`. Do not overwrite malformed, legacy, unreadable, or incomplete policy by assuming it is empty. If tools are blocked, ask the user to inspect `/pi-permission status` and help them prepare a manual repair from the relevant policy they provide.
-3. Identify the effective group definitions and mode selections before editing. Ask the user to run `/pi-permission config` or `/pi-permission status` and share relevant fields if needed; the assistant does not run Pi slash commands. Use the raw local config, the installed package's `defaults.json` if available, and the actual global definition when it overrides the defaults. Respect read prompts and denials. Do not assume shipped values when a global overlay is present or unknown, and do not request unrelated prompt text, secrets, or credentials.
+3. For a change to tool or filesystem policy, identify the effective group definitions and mode selections before editing. A `defaultMode`-only change does not require inspecting groups or global config. Ask the user to run `/pi-permission config` or `/pi-permission status` and share relevant fields if needed; the assistant does not run Pi slash commands. Use the raw local config, the installed package's `defaults.json` if available, and the actual global definition when it overrides the defaults. Respect read prompts and denials. Do not assume shipped values when a global overlay is present or unknown, and do not request unrelated prompt text, secrets, or credentials.
 
 ## Make the smallest change
 
 - **Groups replace atomically.** Start with the complete effective definition of each group you need to change. Preserve its unrelated tool rules, map order, skills, read/write roots, denies, protected patterns, and Bash sandbox settings. Do not copy diagnostic metadata such as `source` or `base` into JSON. If copying a group defined elsewhere, preserve the resolved targets of its relative filesystem paths: they resolve from the defining config's directory, which changes in a local copy. Use equivalent absolute paths or supported variables (`${home}`, `${agentDir}`, `${project}`, `${scratch}`); do not copy a concrete session scratch path. Permission-map patterns have their own project-relative or absolute matching rules; do not rebase them like filesystem paths.
 - **Mode arrays replace.** If a modified group is shared with a mode outside the requested scope, clone it under an unused local name and substitute that name only in the targeted modes' full `permissionGroups` lists. Keep the other group names and mode fields. If all modes using a group are in scope, a same-name local replacement can suffice. Every non-YOLO mode must still select a group with `bash-sandbox.enabled: true`. Do not use YOLO to implement a grant.
 - **Deny > ask > allow across groups.** An extra allow group cannot cancel another group's ask or deny. Within a group, a named tool rule replaces its wildcard fallback; the last matching entry in a map wins. Identify blockers explicitly. Do not remove an existing deny or widen a different permission without the user's explicit agreement; if the request and an existing deny conflict, report the conflict and wait.
+
+### Example: “Start new Pi sessions in Build for this project”
+
+Set only the top-level `defaultMode` in `.pi/pi-permission.json`. For a new file:
+
+```json
+{
+  "configVersion": 2,
+  "defaultMode": "build"
+}
+```
+
+The allowed values are `plan`, `approve`, `build`, and `yolo`. Keep all unrelated fields in an existing file; do not edit `modes`, `cycleOrder`, or permission groups to change the default. The project value overrides the global default, but not a saved session mode or an applicable startup flag or inherited mode. This does not switch the current session's mode. After trust review, tell the user to start a new session and verify the mode with `/pi-permission status`.
+
+Set `yolo` only if the user explicitly requests it as the project default. Explain that sessions using this default run Bash unsandboxed and bypass permission checks without a per-session prompt after project policy approval. Do not suggest YOLO as a substitute for a scoped grant.
 
 ### Example: “Let this project run all Bash commands”
 
