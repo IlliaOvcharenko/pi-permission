@@ -7,7 +7,8 @@
    macOS/Linux are the supported Bash sandbox systems.
 2. Disable `pi-permission-modes`. Never run two permission extensions.
 3. Register the checkout: `pi install /absolute/path/to/pi-permission`. Local
-   packages load in place; the checkout alone is not active.
+   packages load in place; the checkout alone is not active. The package includes
+   the `pi-permission-project` skill; no separate skill install is needed.
 4. Migrate old names using [configs.md](configs.md#rename-from-pi-perm) and, if needed,
    the [version-1 migration](configs.md#migration-from-version-1).
    Restart, inspect `/pi-permission status`, and test disposable files. No live settings,
@@ -75,6 +76,28 @@ reveals; parsing is not containment.
 or deny for tools you do not trust, regardless of their `path` arguments.
 
 ## Configure
+
+### Project settings skill
+
+Ask in plain language or invoke the bundled skill directly:
+
+```text
+/skill:pi-permission-project Let this project run all sandboxed Bash commands in Build mode without command approval prompts.
+/skill:pi-permission-project Give built-in file tools read-only access to ~/bla-bla in Build mode.
+```
+
+The skill proposes a scoped change to `.pi/pi-permission.json` and uses normal
+file tools to apply it when permitted. In shipped Plan it can draft JSON, not
+save it; in Approve it waits for explicit chat confirmation. A broad Bash allow
+changes consent, not containment. A read root does not grant writes or override
+existing denies. After saving, run `/pi-permission trust` and review the policy
+in the UI before it takes effect.
+
+If a package installed outside the project triggers a file-read prompt when Pi
+tries to use the skill automatically, review that specific request. You can also
+invoke the installed skill directly with the slash command above.
+
+### Manual configuration
 
 Global `<agentDir>/pi-permission/config.json` and project `.pi/pi-permission.json` use the same
 version-2 schema. Defaults → global → trusted project; groups replace atomically

@@ -4,7 +4,8 @@ This is the shared format for `<agentDir>/pi-permission/config.json` and
 `<project>/.pi/pi-permission.json`. Neither `config.example.json` nor this document is
 loaded as policy. Runtime validation in `src/config.ts` is authoritative;
 `config.schema.json` supplies editor hints. No live configuration is migrated or
-written automatically.
+written automatically. For user-requested project edits, see the bundled
+[project settings skill](user-guide.md#project-settings-skill).
 
 ## Format and layering
 

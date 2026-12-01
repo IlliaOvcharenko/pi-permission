@@ -10,7 +10,8 @@
 | `defaults.json` | Shipped mode policies, permission groups, sandbox defaults and prompt prose. |
 | `config.example.json` | Non-live example of a user overlay. |
 | `config.schema.json` | Shared editor schema for global/project v2 overlays; runtime validation lives in `src/config.ts`. |
-| `package.json` | Pi extension entry (`src/index.ts`), Node requirement, dependencies and scripts. |
+| `package.json` | Pi extension and skill resource declarations, Node requirement, dependencies and scripts. |
+| [`skills/pi-permission-project/SKILL.md`](../skills/pi-permission-project/SKILL.md) | Bundled workflow for scoped project-local policy edits and user trust review. |
 | `package-lock.json` | Locked npm dependency graph. |
 | `tsconfig.json` | TypeScript checking of source and tests. |
 | `LICENSE`, `THIRD_PARTY_NOTICES.md` | Project license and attribution for adapted upstream work. |

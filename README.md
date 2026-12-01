@@ -42,6 +42,12 @@ prompt prose does not grant a mechanically denied tool.
 **Read [docs/configs.md](docs/configs.md)** for the full format, matching contracts,
 filesystem propagation, trust model, colors, migration and limitations.
 
+Installing the Pi package also installs `/skill:pi-permission-project`. Ask it to
+allow sandboxed Bash commands without prompts or give built-in file tools
+read-only access to a folder. It proposes or edits `.pi/pi-permission.json`
+under the current mode; you still run `/pi-permission trust` and approve the
+policy yourself. See the [skill examples](docs/user-guide.md#project-settings-skill).
+
 | File | Role |
 | --- | --- |
 | Package `defaults.json` | Automatically loaded shipped groups/modes/prompts. |
